@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ settings.ui_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__content">
+          <p class="eyebrow">Passive Threat Intelligence</p>
+          <h1>{{ settings.ui_title }}</h1>
+          <p class="hero__copy">
+            Aggregated, read-only visibility into authorized public threat feeds.
+            This project is strictly defensive, educational, and safe for local portfolio demonstrations.
+          </p>
+        </div>
+        <div class="warning-card">
+          <strong>Scope restriction</strong>
+          <p>
+            No scanning, exploitation, persistence, credential collection, or live-target enrichment is implemented here.
+            The dashboard only stores feed metadata that was already exposed by legitimate sources.
+          </p>
+        </div>
+      </header>
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script src="{{ url_for('static', path='dashboard.js') }}"></script>
+  </body>
+</html>

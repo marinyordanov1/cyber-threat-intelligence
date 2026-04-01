@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="panel panel--filters">
+    <div class="panel__header">
+      <div>
+        <p class="panel__eyebrow">Dashboard Controls</p>
+        <h2>Filters and Refresh</h2>
+      </div>
+      <button id="refresh-button" class="button button--primary" type="button">
+        Refresh Feeds
+      </button>
+    </div>
+    <form class="filters" method="get">
+      <label>
+        <span>Source</span>
+        <select name="source">
+          <option value="">All sources</option>
+          {% for option in source_options %}
+            <option value="{{ option }}" {% if filters.source == option %}selected{% endif %}>
+              {{ option|upper }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Indicator Type</span>
+        <select name="indicator_type">
+          <option value="">All types</option>
+          {% for option in indicator_type_options %}
+            <option value="{{ option }}" {% if filters.indicator_type == option %}selected{% endif %}>
+              {{ option|capitalize }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Severity</span>
+        <select name="severity">
+          <option value="">All severities</option>
+          {% for option in severity_options %}
+            <option value="{{ option }}" {% if filters.severity == option %}selected{% endif %}>
+              {{ option|capitalize }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Search</span>
+        <input name="query" value="{{ filters.query }}" placeholder="IP, domain, category" />
+      </label>
+      <label>
+        <span>Rows</span>
+        <input name="limit" type="number" min="5" max="100" value="{{ filters.limit }}" />
+      </label>
+      <button class="button button--secondary" type="submit">Apply Filters</button>
+    </form>
+    <p id="refresh-status" class="status-text"></p>
+    <p class="scope-text">
+      Summary panels are showing {{ summary_scope }}.
+    </p>
+  </section>
+
+  <section class="metrics-grid">
+    <article class="metric-card">
+      <p>Total Indicators</p>
+      <strong>{{ summary.total_indicators }}</strong>
+      <span>
+        {% if is_filtered %}
+          Indicators matching the current filters
+        {% else %}
+          Normalized IPs, domains, and hashes
+        {% endif %}
+      </span>
+    </article>
+    <article class="metric-card">
+      <p>Active Sources</p>
+      <strong>{{ summary.total_sources }}</strong>
+      <span>
+        {% if is_filtered %}
+          Sources represented in the filtered view
+        {% else %}
+          Sources currently represented in SQLite
+        {% endif %}
+      </span>
+    </article>
+    <article class="metric-card">
+      <p>Stale Sources</p>
+      <strong>{{ summary.stale_sources|length }}</strong>
+      <span>Feeds needing attention or credentials</span>
+    </article>
+    <article class="metric-card">
+      <p>Last Refresh</p>
+      <strong>
+        {% if summary.last_refresh %}
+          {{ summary.last_refresh.strftime("%Y-%m-%d %H:%M UTC") }}
+        {% else %}
+          Never
+        {% endif %}
+      </strong>
+      <span>Latest completed ingestion run</span>
+    </article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="panel__eyebrow">Feed Health</p>
+          <h2>Source Status</h2>
+        </div>
+      </div>
+      <div class="health-list">
+        {% for health in summary.source_health %}
+          <div class="health-item {% if health.stale %}health-item--stale{% endif %}">
+            <div>
+              <strong>{{ health.source|upper }}</strong>
+              <p>{{ health.status.replace("_", " ")|capitalize }}</p>
+            </div>
+            <div class="health-item__meta">
+              {% if health.last_completed_at %}
+                <span>{{ health.last_completed_at.strftime("%Y-%m-%d %H:%M") }}</span>
+              {% else %}
+                <span>Not yet synced</span>
+              {% endif %}
+              {% if health.error_message %}
+                <small>{{ health.error_message }}</small>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="panel__eyebrow">Breakdown</p>
+          <h2>Severity Summary</h2>
+        </div>
+      </div>
+      <div class="bar-list">
+        {% set max_severity = summary.severity_breakdown.values()|max if summary.severity_breakdown else 1 %}
+        {% for severity, count in summary.severity_breakdown.items() %}
+          <div class="bar-row">
+            <span>{{ severity|capitalize }}</span>
+            <div class="bar-track">
+              <div class="bar-fill severity-{{ severity }}" style="width: {{ (count / max_severity * 100)|round(0) }}%"></div>
+            </div>
+            <strong>{{ count }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="chip-row">
+        {% for indicator_type, count in summary.indicators_by_type.items() %}
+          <span class="chip">{{ indicator_type|upper }}: {{ count }}</span>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="panel__eyebrow">Trend</p>
+          <h2>Feed Activity</h2>
+        </div>
+        <span class="panel__count">{{ summary_scope }}</span>
+      </div>
+      {% if trend_totals %}
+        <div class="trend-chart">
+          {% set max_trend = trend_totals.values()|max if trend_totals else 1 %}
+          {% for date, total in trend_totals.items() %}
+            <div class="trend-bar">
+              <div class="trend-bar__canvas">
+                <div class="trend-bar__fill" style="height: {{ ((total / max_trend) * 100)|round(0) }}%"></div>
+              </div>
+              <span>{{ date[5:] }}</span>
+              <strong>{{ total }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-panel">No activity points matched the current filters in the last 7 days.</p>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="panel__eyebrow">Categories</p>
+          <h2>Top Categories</h2>
+        </div>
+        <span class="panel__count">{{ summary_scope }}</span>
+      </div>
+      {% if summary.category_breakdown %}
+        <div class="bar-list">
+          {% set max_category = summary.category_breakdown[0].count if summary.category_breakdown else 1 %}
+          {% for item in summary.category_breakdown %}
+            <div class="bar-row">
+              <span>{{ item.category }}</span>
+              <div class="bar-track">
+                <div class="bar-fill severity-medium" style="width: {{ (item.count / max_category * 100)|round(0) }}%"></div>
+              </div>
+              <strong>{{ item.count }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-panel">No categories matched the current filters.</p>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="table-grid">
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="panel__eyebrow">Priority View</p>
+          <h2>Top Indicators</h2>
+        </div>
+        <span class="panel__count">{{ summary_scope }}</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Value</th>
+              <th>Type</th>
+              <th>Severity</th>
+              <th>Sightings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in summary.top_indicators[:8] %}
+              <tr>
+                <td class="table-value">{{ item.value }}</td>
+                <td>{{ item.indicator_type|upper }}</td>
+                <td><span class="badge badge--{{ item.severity }}">{{ item.severity }}</span></td>
+                <td>{{ item.sightings_count }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="4">No indicators matched the current filters.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="panel__eyebrow">Latest Indicators</p>
+          <h2>Recent Feed Entries</h2>
+        </div>
+        <span class="panel__count">{{ indicator_count }} total matches</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Indicator</th>
+              <th>Source</th>
+              <th>Category</th>
+              <th>Severity</th>
+              <th>Last Seen</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in indicators %}
+              <tr>
+                <td>
+                  <div class="table-value">{{ item.value }}</div>
+                  <div class="tag-row">
+                    {% for tag in item.tags[:3] %}
+                      <span class="chip chip--small">{{ tag }}</span>
+                    {% endfor %}
+                  </div>
+                </td>
+                <td>{{ item.source|upper }}</td>
+                <td>{{ item.category }}</td>
+                <td><span class="badge badge--{{ item.severity }}">{{ item.severity }}</span></td>
+                <td>{{ item.last_seen.strftime("%Y-%m-%d %H:%M") }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5">No indicators matched the current filters.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+{% endblock %}

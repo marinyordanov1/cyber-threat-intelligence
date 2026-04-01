@@ -1,0 +1,98 @@
+[
+  {
+    "indicator_type": "ip",
+    "value": "192.0.2.14",
+    "severity": "high",
+    "category": "phishing",
+    "confidence": 88,
+    "first_seen": "2026-03-27T09:15:00Z",
+    "last_seen": "2026-03-31T18:40:00Z",
+    "sightings_count": 4,
+    "tags": ["sample", "email", "credential-abuse"],
+    "reference_url": "https://example.com/threat-reports/phishing-campaign-a"
+  },
+  {
+    "indicator_type": "ip",
+    "value": "198.51.100.22",
+    "severity": "medium",
+    "category": "malware",
+    "confidence": 71,
+    "first_seen": "2026-03-29T11:05:00Z",
+    "last_seen": "2026-03-31T12:00:00Z",
+    "sightings_count": 2,
+    "tags": ["sample", "malware-loader"],
+    "reference_url": "https://example.com/threat-reports/malware-loader-b"
+  },
+  {
+    "indicator_type": "ip",
+    "value": "203.0.113.44",
+    "severity": "critical",
+    "category": "ransomware",
+    "confidence": 95,
+    "first_seen": "2026-03-28T07:20:00Z",
+    "last_seen": "2026-03-31T20:22:00Z",
+    "sightings_count": 7,
+    "tags": ["sample", "ransomware", "c2"],
+    "reference_url": "https://example.com/threat-reports/ransomware-c2"
+  },
+  {
+    "indicator_type": "domain",
+    "value": "updates-secure.example",
+    "severity": "high",
+    "category": "phishing",
+    "confidence": 84,
+    "first_seen": "2026-03-26T14:00:00Z",
+    "last_seen": "2026-03-31T16:10:00Z",
+    "sightings_count": 5,
+    "tags": ["sample", "landing-page", "credential-abuse"],
+    "reference_url": "https://example.com/threat-reports/credential-harvest"
+  },
+  {
+    "indicator_type": "domain",
+    "value": "cdn-checkpoint.example",
+    "severity": "medium",
+    "category": "malware",
+    "confidence": 77,
+    "first_seen": "2026-03-25T10:10:00Z",
+    "last_seen": "2026-03-30T19:48:00Z",
+    "sightings_count": 3,
+    "tags": ["sample", "payload-hosting"],
+    "reference_url": "https://example.com/threat-reports/stager-hosting"
+  },
+  {
+    "indicator_type": "hash",
+    "value": "44d88612fea8a8f36de82e1278abb02f",
+    "severity": "medium",
+    "category": "malware",
+    "confidence": 69,
+    "first_seen": "2026-03-22T12:30:00Z",
+    "last_seen": "2026-03-31T08:00:00Z",
+    "sightings_count": 2,
+    "tags": ["sample", "md5", "dropper"],
+    "reference_url": "https://example.com/threat-reports/dropper-md5"
+  },
+  {
+    "indicator_type": "hash",
+    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "severity": "high",
+    "category": "botnet",
+    "confidence": 82,
+    "first_seen": "2026-03-24T05:45:00Z",
+    "last_seen": "2026-03-31T11:12:00Z",
+    "sightings_count": 6,
+    "tags": ["sample", "sha1", "botnet"],
+    "reference_url": "https://example.com/threat-reports/botnet-sample"
+  },
+  {
+    "indicator_type": "hash",
+    "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "severity": "critical",
+    "category": "ransomware",
+    "confidence": 97,
+    "first_seen": "2026-03-23T03:15:00Z",
+    "last_seen": "2026-03-31T21:35:00Z",
+    "sightings_count": 8,
+    "tags": ["sample", "sha256", "ransomware"],
+    "reference_url": "https://example.com/threat-reports/ransomware-sample"
+  }
+]
